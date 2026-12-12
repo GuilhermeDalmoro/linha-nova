@@ -78,7 +78,7 @@ export default {
   // ── 5. PÁGINA INICIAL ──────────────────────────────────────────────────────
   home: {
     showHero: true,
-    eyebrow: 'UM CADERNO ABERTO',
+    eyebrow: 'TESTE DE PERSONALIZAÇÃO',
     titleLine1: 'Ideias que merecem',
     titleEmphasis: 'mais de uma linha.',   // vazio = sem a segunda linha em destaque
     intro: 'Textos, ensaios e reflexões independentes de Guilherme Dalmoro.',
