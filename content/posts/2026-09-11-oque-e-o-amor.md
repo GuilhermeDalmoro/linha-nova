@@ -2,7 +2,7 @@
 title: O que é o amor?
 date: '2026-09-11'
 category: Filosofia
-description: Explicação teológica e filosófica de o que é o amor.
+description: "O amor em Platão, Aristóteles e Tomás de Aquino: do desejo do belo à doação cristã."
 tags:
 - Cultura
 - Pensamentos
@@ -10,7 +10,7 @@ tags:
 featured: true
 draft: false
 cover: /images/linha-nova-2537d78b-e966-4ef3-ae84-bd863b350c00.jpg
-coverAlt: Maria
+coverAlt: "Pintura clássica da coroação da Virgem Maria: ela está sentada sobre nuvens, entre Jesus e Deus Pai, com a pomba do Espírito Santo acima e anjos ao redor."
 ---
 
 

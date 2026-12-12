@@ -8,7 +8,7 @@ tags:
 featured: true
 draft: false
 cover: /images/linha-nova-4bfe267f-85fa-4f31-a0fe-6c8925cbfeb4.jpg
-coverAlt: Getúlio
+coverAlt: "Fotografia colorizada de um homem idoso de óculos e terno, com um charuto na boca, lendo papéis em uma mesa."
 ---
 
 O fim da escala 6×1: dignidade do trabalhador, responsabilidade econômica e desenvolvimento nacional

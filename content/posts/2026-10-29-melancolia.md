@@ -2,7 +2,7 @@
 title: Melancolia
 date: '2026-10-29'
 category: Filosofia
-description: Melancolia como sentimento feminino.
+description: "Uma reflexão, a partir de uma canção, sobre espera, acolhimento e revolta na experiência feminina."
 tags:
 - Cultura
 - Pensamentos
@@ -10,7 +10,7 @@ tags:
 featured: true
 draft: false
 cover: /images/55e1031d6c738d8ac365156ce034f9dd.jpg
-coverAlt: mulher
+coverAlt: "Pintura a óleo de uma mulher de cabelos ruivos e ombros nus, curvada, com o rosto escondido entre as mãos."
 ---
 
 

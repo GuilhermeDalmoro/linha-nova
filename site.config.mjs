@@ -27,21 +27,20 @@ export default {
   // ── 2. VISUAL (cores, fontes, bordas) ──────────────────────────────────────
   theme: {
     light: {
-      background: '#f6f2e9', surface: '#fcfaf5', text: '#202020',
-      muted: '#69665f', line: '#dedad1', feature: '#e5ebed',
-      hover: '#e8e4dc', softAccent: '#f0e9d4',
+      background: '#f5f5f3', surface: '#ffffff', text: '#1d1f21',
+      muted: '#6b6f73', line: '#dcdddf', feature: '#e9edf2',
+      hover: '#e7e8ea', softAccent: '#eceff3',
     },
     dark: {
-      background: '#1c1e20', surface: '#242729', text: '#efebe2',
-      muted: '#b3afa6', line: '#3c3e3e', feature: '#27333b', softAccent: '#342f24',
+      background: '#17181a', surface: '#1f2123', text: '#ececea',
+      muted: '#a3a7ab', line: '#34373a', feature: '#222a33', softAccent: '#25282c',
     },
-    // Cada acento vira uma cor que você pode usar em categorias.
-    // Crie quantos quiser: { color, ink (texto no claro), inkDark (texto no escuro) }.
+    // Visual sóbrio: UM único destaque (blue) + dois tons de cinza (red e yellow).
+    // Para mudar a cor de destaque do site inteiro, troque só os valores de "blue".
     accents: {
-      blue:   { color: '#587da0', ink: '#345a7b', inkDark: '#a9c7e1' },
-      red:    { color: '#c66c5d', ink: '#94493e', inkDark: '#e9a497' },
-      yellow: { color: '#d4ad42', ink: '#796014', inkDark: '#e2c674' },
-      // verde: { color: '#5b8f6e', ink: '#2f6244', inkDark: '#a6d3b5' },
+      blue:   { color: '#3d6a9e', ink: '#2a4f7a', inkDark: '#9dbfe3' },
+      red:    { color: '#8a8f94', ink: '#4a4e52', inkDark: '#c4c7ca' },
+      yellow: { color: '#c9cacc', ink: '#5a5d60', inkDark: '#d9dbdd' },
     },
     // Para trocar fontes: instale (npm i @fontsource-variable/<fonte>), importe em
     // src/layouts/BaseLayout.astro e coloque o nome aqui. Fontes do sistema funcionam direto.
@@ -68,17 +67,17 @@ export default {
   defaultCategory: 'Cultura',
   categories: [
     { name: 'Política', slug: 'politica', color: 'blue', description: 'O espaço público, suas escolhas e seus caminhos.' },
-    { name: 'História', slug: 'historia', color: 'red', description: 'O passado ainda tem muito a nos dizer.' },
-    { name: 'Religião', slug: 'religiao', color: 'yellow', description: 'Fé, tradição e as perguntas que permanecem.' },
+    { name: 'História', slug: 'historia', color: 'blue', description: 'O passado ainda tem muito a nos dizer.' },
+    { name: 'Religião', slug: 'religiao', color: 'blue', description: 'Fé, tradição e as perguntas que permanecem.' },
     { name: 'Filosofia', slug: 'filosofia', color: 'blue', description: 'Demorar um pouco mais nas boas perguntas.' },
-    { name: 'Cultura', slug: 'cultura', color: 'red', description: 'Livros, arte e modos de enxergar o cotidiano.' },
-    { name: 'Tecnologia', slug: 'tecnologia', color: 'yellow', description: 'Ferramentas, código e uma internet mais nossa.' },
+    { name: 'Cultura', slug: 'cultura', color: 'blue', description: 'Livros, arte e modos de enxergar o cotidiano.' },
+    { name: 'Tecnologia', slug: 'tecnologia', color: 'blue', description: 'Ferramentas, código e uma internet mais nossa.' },
   ],
 
   // ── 5. PÁGINA INICIAL ──────────────────────────────────────────────────────
   home: {
     showHero: true,
-    eyebrow: 'TESTE DE PERSONALIZAÇÃO',
+    eyebrow: 'UM CADERNO ABERTO',
     titleLine1: 'Ideias que merecem',
     titleEmphasis: 'mais de uma linha.',   // vazio = sem a segunda linha em destaque
     intro: 'Textos, ensaios e reflexões independentes de Guilherme Dalmoro.',
@@ -143,7 +142,7 @@ export default {
     copyright: '',               // vazio = nome da marca
     socialLimit: 2,              // quantas redes (de "links") aparecem no rodapé
     showAuthorLink: true,
-    authorLinkLabel: 'Acesso do autor', // sugestão: 'Escrever' (é um editor, não um login)
+    authorLinkLabel: 'Editor',
   },
 
   // ── 7. RECURSOS (liga/desliga) ─────────────────────────────────────────────
@@ -157,7 +156,7 @@ export default {
   share: {
     title: 'Uma boa conversa começa com um texto.',
     // opções: whatsapp, x, telegram, facebook, linkedin, email
-    networks: ['whatsapp', 'x'],
+    networks: ['whatsapp', 'x', 'telegram', 'facebook', 'email'],
   },
 
   comments: {
@@ -187,5 +186,10 @@ export default {
 
   // ── 10. CSS LIVRE ──────────────────────────────────────────────────────────
   // Qualquer CSS colado aqui vale para o site todo, sem mexer nos arquivos de estilo.
-  customCss: '',
+  customCss: `
+    :root .desktop-nav a[aria-current=page]:after{background:var(--blue)}
+    :root .prose blockquote{border-left-color:var(--blue)}
+    :root .rss-note>svg{color:var(--blue-ink)}
+    :root ::selection{background:var(--feature);color:var(--text)}
+  `,
 };
