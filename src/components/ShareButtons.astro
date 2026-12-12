@@ -1,10 +1,21 @@
 ---
 import Icon from './Icon.astro';
+import config from '../../site.config.mjs';
 const { title, url } = Astro.props;
+const enc = encodeURIComponent;
+const networks: Record<string, { label: string; href: string }> = {
+  whatsapp: { label: 'WhatsApp', href: `https://wa.me/?text=${enc(`${title}\n${url}`)}` },
+  x: { label: 'X / Twitter', href: `https://twitter.com/intent/tweet?text=${enc(title)}&url=${enc(url)}` },
+  telegram: { label: 'Telegram', href: `https://t.me/share/url?url=${enc(url)}&text=${enc(title)}` },
+  facebook: { label: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
+  linkedin: { label: 'LinkedIn', href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}` },
+  email: { label: 'E-mail', href: `mailto:?subject=${enc(title)}&body=${enc(`${title}\n${url}`)}` },
+};
+const chosen = (config.share.networks || []).filter((n: string) => networks[n]);
 ---
 <section class="share-section" aria-labelledby="share-title" data-share-title={title} data-share-url={url}>
- <h2 id="share-title">Uma boa conversa começa com um texto.</h2>
- <div class="share-actions"><button type="button" class="share-button" id="copy-link" hidden><Icon name="copy" size={16}/> Copiar link</button><a class="share-button" href={`https://wa.me/?text=${encodeURIComponent(`${title}\n${url}`)}`} target="_blank" rel="noopener noreferrer">WhatsApp <Icon name="external" size={15}/></a><a class="share-button" href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`} target="_blank" rel="noopener noreferrer">X / Twitter <Icon name="external" size={15}/></a><button type="button" class="share-button" id="native-share" hidden><Icon name="share" size={16}/> Compartilhar</button></div>
+ <h2 id="share-title">{config.share.title}</h2>
+ <div class="share-actions"><button type="button" class="share-button" id="copy-link" hidden><Icon name="copy" size={16}/> Copiar link</button>{chosen.map((n: string) => <a class="share-button" href={networks[n].href} target="_blank" rel="noopener noreferrer">{networks[n].label} <Icon name="external" size={15}/></a>)}<button type="button" class="share-button" id="native-share" hidden><Icon name="share" size={16}/> Compartilhar</button></div>
  <p class="status-message" id="share-status" role="status" hidden></p>
  <div class="copy-fallback" id="copy-fallback" hidden><label for="article-link">Selecione e copie este endereço:</label><input id="article-link" type="url" value={url} readonly/></div>
 </section>

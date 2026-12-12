@@ -6,9 +6,9 @@ const c=config.comments;
 const configured=!!(c.repo&&c.repoId&&c.category&&c.categoryId);
 ---
 <section class="comments-section" id="comentarios" aria-labelledby="comments-title">
- <h2 id="comments-title">A conversa continua.</h2>
- <p>O que este texto te fez pensar? Discordar também faz parte — com respeito.</p>
- {configured ? <><div class="comments-placeholder" id="comments-intro"><Icon name="chat" size={25}/><p>Para comentar, entre com sua conta do GitHub.</p><button class="outline-button" type="button" id="load-comments">Abrir comentários</button><noscript><p>Ative o JavaScript para ver os comentários aqui ou <a href={`https://github.com/${c.repo}/discussions`}>abra as discussões no GitHub</a>.</p></noscript></div><div id="giscus-container" class="giscus" data-repo={c.repo} data-repo-id={c.repoId} data-category={c.category} data-category-id={c.categoryId} data-term={`linha-nova/${slug}`}></div><p id="comments-status" class="status-message" role="status" hidden></p><p class="search-hint"><a href={`https://github.com/${c.repo}/discussions`} target="_blank" rel="noopener noreferrer">Ver as conversas no GitHub ↗</a></p></> : <div class="comments-placeholder"><Icon name="chat" size={25}/><p>Os comentários ainda não foram abertos.</p><p>Enquanto isso, compartilhe este texto e leve a conversa adiante.</p></div>}
+ <h2 id="comments-title">{c.title}</h2>
+ {c.intro && <p>{c.intro}</p>}
+ {configured ? <><div class="comments-placeholder" id="comments-intro"><Icon name="chat" size={25}/><p>Para comentar, entre com sua conta do GitHub.</p><button class="outline-button" type="button" id="load-comments">Abrir comentários</button><noscript><p>Ative o JavaScript para ver os comentários aqui ou <a href={`https://github.com/${c.repo}/discussions`}>abra as discussões no GitHub</a>.</p></noscript></div><div id="giscus-container" class="giscus" data-repo={c.repo} data-repo-id={c.repoId} data-category={c.category} data-category-id={c.categoryId} data-term={`${c.termPrefix || 'linha-nova'}/${slug}`}></div><p id="comments-status" class="status-message" role="status" hidden></p><p class="search-hint"><a href={`https://github.com/${c.repo}/discussions`} target="_blank" rel="noopener noreferrer">Ver as conversas no GitHub ↗</a></p></> : <div class="comments-placeholder"><Icon name="chat" size={25}/><p>Os comentários ainda não foram abertos.</p><p>Enquanto isso, compartilhe este texto e leve a conversa adiante.</p></div>}
 </section>
 <script>
  const trigger=document.querySelector<HTMLButtonElement>('#load-comments');

@@ -1,8 +1,8 @@
 ---
-title: Oque é o amor?
+title: O que é o amor?
 date: '2026-09-11'
 category: Filosofia
-description: Explicação teológica e filosófica de oque é o amor.
+description: Explicação teológica e filosófica de o que é o amor.
 tags:
 - Cultura
 - Pensamentos

@@ -2,7 +2,19 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Logo from '../components/Logo.astro';
 import Lines from '../components/Lines.astro';
-import { path } from '../lib/posts';
+import { fill } from '../lib/posts';
 import config from '../../site.config.mjs';
+const about = config.about;
 ---
-<BaseLayout title="Sobre" description="Conheça a Linha Nova, um espaço autoral independente para textos e ideias."><div class="container page-shell"><header class="page-heading"><p class="eyebrow"></p><h1>Uma página própria minha<br/>na internet.</h1></header><div class="about-grid"><div class="prose"><p class="about-statement">Textos completamente parciais</p><p> :D </p><p>Aqui cabem artigos, ensaios, notas e perguntas em aberto. História, política, religião, filosofia, cultura e tecnologia são alguns dos pontos de partida.</p><h2>Quem escreve</h2><p>Meu nome é <strong>{config.author}</strong>. {config.bio}</p><p></p><h2></h2><p>Você pode ler sem criar conta, compartilhar um texto ou acompanhar as novas publicações pelo <a href={path('feed.xml')}>feed RSS</a>. Quando os comentários estiverem abertos, também pode deixar sua leitura, pergunta ou discordância.</p><p>Para me encontrar em outros lugares, passe pela <a href={path('links/')}>página de links</a>.</p></div><aside class="about-panel"><Logo compact/><p class="eyebrow">LINHA NOVA</p><p>Independente na internet.<br/>Aberta a boas perguntas.<br/></p><Lines/></aside></div></div></BaseLayout>
+<BaseLayout title={about.pageTitle} description={about.description}>
+  <div class="container page-shell">
+    <header class="page-heading">{about.eyebrow && <p class="eyebrow">{about.eyebrow}</p>}<h1>{about.title.map((line: string, i: number) => <>{i > 0 && <br/>}{line}</>)}</h1></header>
+    <div class="about-grid">
+      <div class="prose">
+        {about.statement && <p class="about-statement">{about.statement}</p>}
+        {about.body.map((block: { heading?: string; text?: string }) => <>{block.heading && <h2>{block.heading}</h2>}{block.text && <p set:html={fill(block.text)}/>}</>)}
+      </div>
+      <aside class="about-panel"><Logo compact/>{about.panel.eyebrow && <p class="eyebrow">{about.panel.eyebrow}</p>}<p>{about.panel.lines.map((line: string, i: number) => <>{i > 0 && <br/>}{line}</>)}</p><Lines/></aside>
+    </div>
+  </div>
+</BaseLayout>

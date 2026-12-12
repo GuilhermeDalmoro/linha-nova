@@ -4,6 +4,7 @@ import { resolve, dirname, relative, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { searchPosts } from '../src/lib/search.mjs';
+import config from '../site.config.mjs';
 const root=resolve(dirname(fileURLToPath(import.meta.url)),'../dist');
 const files=[];
 async function walk(dir){for(const entry of await readdir(dir,{withFileTypes:true})){const file=join(dir,entry.name);if(entry.isDirectory())await walk(file);else files.push(file);}}
@@ -18,7 +19,7 @@ const base=new URL(homeCanonical).pathname.replace(/\/$/,'');
 const existing=new Set(files.map(f=>resolve(f)));
 let checked=0;
 function localFile(url){let pathname=decodeURIComponent(url.pathname);if(base){assert(pathname===base||pathname.startsWith(base+'/'),`Link perdeu o subdiretório: ${url.href}`);pathname=pathname.slice(base.length);}const path=resolve(root,'.'+pathname);if(existing.has(path))return path;if(existing.has(join(path,'index.html')))return join(path,'index.html');return null;}
-for(const file of htmlFiles){const html=await readFile(file,'utf8');const label=relative(root,file);assert(html.includes('lang="pt-BR"'),`Idioma ausente: ${label}`);assert(/<title>[^<]+<\/title>/.test(html),`Título ausente: ${label}`);assert(/name="description"/.test(html),`Descrição ausente: ${label}`);assert(/<h1\b/.test(html),`H1 ausente: ${label}`);
+for(const file of htmlFiles){const html=await readFile(file,'utf8');const label=relative(root,file);assert(html.includes(`lang="${config.language}"`),`Idioma ausente: ${label}`);assert(!/<h[1-6][^>]*>\s*<\/h[1-6]>/.test(html),`Título vazio em ${label}`);assert(/<title>[^<]+<\/title>/.test(html),`Título ausente: ${label}`);assert(/name="description"/.test(html),`Descrição ausente: ${label}`);assert(/<h1\b/.test(html),`H1 ausente: ${label}`);
  const pageUrl=new URL(`${base}/${label.replace(/index\.html$/,'')}`,origin);
  for(const m of html.matchAll(/\b(?:href|src|data-index-url)="([^"]+)"/g)){const raw=m[1].replace(/&amp;/g,'&');if(!raw||/^(mailto:|tel:|data:|javascript:)/i.test(raw))continue;const url=new URL(raw,pageUrl);if(url.origin!==origin)continue;assert(localFile(url),`Link ou arquivo ausente em ${label}: ${raw}`);checked++;}
  for(const m of html.matchAll(/<img\b[^>]*>/g))assert(/alt="[^"]+"/.test(m[0]),`Imagem sem texto alternativo: ${label}`);

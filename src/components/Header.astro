@@ -1,21 +1,23 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { path } from '../lib/posts';
-const nav = [['Início',''],['Textos','textos/'],['Categorias','categorias/'],['Sobre','sobre/'],['Links','links/']];
+import { path, href, isExternal } from '../lib/posts';
+import config from '../../site.config.mjs';
+const nav = config.nav.filter((item: { hidden?: boolean }) => !item.hidden);
 const current = Astro.url.pathname.replace(/\/$/,'');
+const isCurrent = (target: string) => !isExternal(target) && current === path(target).replace(/\/$/,'');
 ---
 <header class="site-header">
  <div class="container header-inner">
-  <a href={path()} class="brand-link" aria-label="Linha Nova — início"><Logo/></a>
-  <nav class="desktop-nav" aria-label="Navegação principal">{nav.map(([label,url])=><a href={path(url)} aria-current={current === path(url).replace(/\/$/,'') ? 'page' : undefined}>{label}</a>)}</nav>
+  <a href={path()} class="brand-link" aria-label={`${config.brand.name} — início`}><Logo/></a>
+  <nav class="desktop-nav" aria-label="Navegação principal">{nav.map((item: { label: string; path: string })=><a href={href(item.path)} aria-current={isCurrent(item.path) ? 'page' : undefined}>{item.label}</a>)}</nav>
   <div class="header-actions">
-   <a class="icon-button" href={path('busca/')} aria-label="Buscar textos"><Icon name="search"/></a>
-   <button class="icon-button theme-toggle" type="button" aria-label="Ativar tema escuro" title="Mudar tema" hidden><Icon name="moon"/></button>
+   {config.features.search && <a class="icon-button" href={path('busca/')} aria-label="Buscar textos"><Icon name="search"/></a>}
+   {config.features.themeToggle && <button class="icon-button theme-toggle" type="button" aria-label="Ativar tema escuro" title="Mudar tema" hidden><Icon name="moon"/></button>}
    <button class="icon-button menu-toggle" type="button" aria-label="Abrir menu" aria-controls="mobile-nav" aria-expanded="false" hidden><Icon name="menu"/></button>
   </div>
  </div>
- <nav id="mobile-nav" class="mobile-nav container" aria-label="Navegação no celular">{nav.map(([label,url])=><a href={path(url)} aria-current={current === path(url).replace(/\/$/,'') ? 'page' : undefined}>{label}</a>)}</nav>
+ <nav id="mobile-nav" class="mobile-nav container" aria-label="Navegação no celular">{nav.map((item: { label: string; path: string })=><a href={href(item.path)} aria-current={isCurrent(item.path) ? 'page' : undefined}>{item.label}</a>)}</nav>
 </header>
 <script>
  const button = document.querySelector<HTMLButtonElement>('.menu-toggle');

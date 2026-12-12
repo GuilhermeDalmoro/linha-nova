@@ -1,7 +1,13 @@
 ---
+import config from '../../site.config.mjs';
+import { imagePath } from '../lib/posts';
 const { compact = false } = Astro.props;
+const b = config.brand;
+const [c1 = 'blue', c2 = 'red', c3 = 'yellow'] = b.monogram || [];
 ---
 <span class:list={['brand', { compact }]}>
-  <svg class="monogram" viewBox="0 0 62 54" fill="none" aria-hidden="true"><path d="M8 9V45H27" stroke="#587DA0" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 45V9L54 45" stroke="#C66C5D" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 45V9" stroke="#D4AD42" stroke-width="10" stroke-linecap="round"/></svg>
-  {!compact && <span class="brand-name">Linha Nova<span class="brand-caption">PUBLICAÇÃO INDEPENDENTE</span></span>}
+  {b.logo
+    ? <img class="brand-logo" src={imagePath(b.logo)} alt={b.name} width="48" height="44"/>
+    : <svg class="monogram" viewBox="0 0 62 54" fill="none" aria-hidden="true"><path d="M8 9V45H27" style={`stroke:var(--${c1})`} stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M30 45V9L54 45" style={`stroke:var(--${c2})`} stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/><path d="M54 45V9" style={`stroke:var(--${c3})`} stroke-width="10" stroke-linecap="round"/></svg>}
+  {!compact && <span class="brand-name">{b.name}{b.showCaption && b.caption && <span class="brand-caption">{b.caption}</span>}</span>}
 </span>

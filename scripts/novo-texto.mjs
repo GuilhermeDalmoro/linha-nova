@@ -2,6 +2,7 @@ import { mkdir, writeFile, access } from 'node:fs/promises';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createInterface } from 'node:readline/promises';
+import config from '../site.config.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const cli = createInterface({ input: process.stdin, output: process.stdout });
 try {
@@ -13,7 +14,7 @@ try {
   const folder = resolve(root,'content/posts');
   await mkdir(folder,{recursive:true});
   const file = resolve(folder,`${date}-${slug}.md`);
-  await writeFile(file,`---\ntitle: ${JSON.stringify(title)}\ndate: "${date}"\ncategory: "Cultura"\ntags: []\ndescription: "Escreva aqui um resumo do texto."\nfeatured: false\ndraft: true\n---\n\nComece a escrever aqui.\n`,{flag:'wx'});
+  await writeFile(file,`---\ntitle: ${JSON.stringify(title)}\ndate: "${date}"\ncategory: ${JSON.stringify(config.defaultCategory || config.categories[0].name)}\ntags: []\ndescription: "Escreva aqui um resumo do texto."\nfeatured: false\ndraft: true\n---\n\nComece a escrever aqui.\n`,{flag:'wx'});
   console.log(`\nTexto criado: ${file}\nEle está como rascunho (draft: true). Para publicar, mude para draft: false.\n`);
 } catch (error) {
   console.error(error.code === 'EEXIST' ? 'Já existe um texto com esse nome hoje. Abra o arquivo existente ou escolha outro título.' : error.message);

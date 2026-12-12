@@ -73,6 +73,30 @@ O modelo disponível em `templates/novo-texto.md` pode ser usado como ponto de p
 
 Com o GitHub Pages configurado, alterações enviadas à branch `main` iniciam automaticamente a geração e a publicação do site.
 
+## Personalizar o site
+
+Quase tudo é controlado por **`site.config.mjs`**, com comentários em cada bloco:
+
+| Quero mudar… | Onde |
+| --- | --- |
+| Nome, slogan, autor, bio, idioma, domínio | `title`, `description`, `author`, `bio`, `language`, `url` |
+| Logo e monograma | `brand` |
+| Cores (claro e escuro), fontes, bordas, tamanho do texto | `theme` |
+| Criar novas cores de categoria | `theme.accents` e `categories[].color` |
+| Menu | `nav` |
+| Categorias (nome, descrição, cor) | `categories` — vale para o site, o editor e a validação dos textos |
+| Texto e seções da página inicial | `home` |
+| Páginas Textos, Categorias, Links, Sobre | `pages` e `about` |
+| Rodapé | `footer` |
+| Ligar/desligar busca, tema escuro, compartilhar, comentários, tags, RSS, paginação, tempo de leitura | `features` |
+| Redes de compartilhamento | `share.networks` |
+| Imagem padrão nas prévias do WhatsApp/X | `seo.defaultImage` |
+| Qualquer ajuste visual extra | `customCss` |
+
+Em cada texto (`content/posts/*.md`) também é possível usar `coverPosition: "center top"` para escolher o recorte da capa.
+
+Depois de editar, rode `npm run build` e `npm run verificar` (o GitHub faz isso sozinho ao publicar).
+
 ## Licença
 
 Consulte o arquivo [LICENSE](./LICENSE) para os termos de uso do código.

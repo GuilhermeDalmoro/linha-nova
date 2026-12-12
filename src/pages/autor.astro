@@ -2,7 +2,9 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getPosts, authorRepository, path } from '../lib/posts';
 import config from '../../site.config.mjs';
-const repository = authorRepository() || 'GuilhermeDalmoro/linha-nova';
+import { categories } from '../lib/posts';
+const defaultCategory = config.defaultCategory || categories[0].name;
+const repository = authorRepository() || config.repository;
 const branchName = config.branch || 'main';
 const posts = await getPosts();
 const editorPosts = posts.map(post => ({
@@ -16,10 +18,10 @@ const editorPosts = posts.map(post => ({
 <div class="container page-shell author-workspace">
   <header class="page-heading author-heading"><p class="eyebrow">CADERNO DE AUTOR</p><h1>Escreva com calma.<br/><em>Publique quando quiser.</em></h1><p>Um editor simples para escrever no computador ou no celular. Você pode salvar rascunhos neste navegador e continuar depois, ou exportar e preparar a publicação no GitHub.</p></header>
   <div class="editor-toolbar"><label class="editor-existing">Editar um texto publicado<select id="existing-post"><option value="">Escolha um texto para editar no GitHub…</option>{editorPosts.map(post => <option value={post.filename}>{post.title}</option>)}</select></label><span id="save-status" class="editor-status" role="status">Rascunho local</span></div>
-  <form id="author-editor" class="author-editor">
+  <form id="author-editor" class="author-editor" data-repo={repository} data-branch={branchName} data-default-category={defaultCategory}>
     <div class="editor-fields">
       <label>Título<input id="post-title" required maxlength="180" placeholder="O título do seu texto"/></label>
-      <div class="editor-field-row"><label>Data<input id="post-date" type="date" required/></label><label>Categoria<select id="post-category" required><option>Política</option><option>História</option><option>Religião</option><option>Filosofia</option><option selected>Cultura</option><option>Tecnologia</option></select></label></div>
+      <div class="editor-field-row"><label>Data<input id="post-date" type="date" required/></label><label>Categoria<select id="post-category" required>{categories.map(c => <option selected={c.name === defaultCategory}>{c.name}</option>)}</select></label></div>
       <label>Resumo<textarea id="post-description" rows="2" maxlength="260" required placeholder="Uma frase que apresente o texto ao leitor."></textarea></label>
       <label>Etiquetas <span class="field-hint">separadas por vírgula</span><input id="post-tags" placeholder="história, sociedade, reflexão"/></label>
       <details class="editor-optional"><summary>Opções de imagem e subtítulo</summary><label>Subtítulo (opcional)<input id="post-subtitle" placeholder="Uma linha de apoio"/></label><label>Endereço da imagem de capa (opcional)<input id="post-cover" type="text" placeholder="/images/minha-imagem.webp"/></label><label>Descrição da imagem (obrigatória se usar capa)<input id="post-coverAlt" placeholder="Descreva o que aparece na imagem"/></label></details>
@@ -36,8 +38,10 @@ const editorPosts = posts.map(post => ({
   const fields = ['title','date','category','description','tags','subtitle','cover','coverAlt','body'];
   const postData = JSON.parse($('editor-post-data')?.textContent || '[]');
   const storageKey = 'linha-nova-editor-draft-v1';
-  const repoName = 'GuilhermeDalmoro/linha-nova';
-  const targetBranch = 'main';
+  const formData = $('author-editor').dataset;
+  const repoName = formData.repo;
+  const targetBranch = formData.branch || 'main';
+  const defaultCategory = formData.defaultCategory || '';
   const now = new Date();
   const localDate = new Date(now.getTime() - now.getTimezoneOffset()*60000).toISOString().slice(0,10);
   $('post-date').value = localDate;
@@ -46,7 +50,7 @@ const editorPosts = posts.map(post => ({
   function loadPost(post) {
     for (const key of fields) {
       const element = $('post-' + key);
-      if (element) element.value = key === 'tags' ? (post.tags || []).join(', ') : (post[key] || (key === 'date' ? localDate : key === 'category' ? 'Cultura' : ''));
+      if (element) element.value = key === 'tags' ? (post.tags || []).join(', ') : (post[key] || (key === 'date' ? localDate : key === 'category' ? defaultCategory : ''));
     }
     editingFile = post.filename;
     editingMetadata = { featured: !!post.featured, demo: !!post.demo, updated: post.updated || '' };
