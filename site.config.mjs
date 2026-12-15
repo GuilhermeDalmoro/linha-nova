@@ -202,10 +202,10 @@ export default {
     intro: 'O que este texto te fez pensar? Discordar também faz parte — com respeito.',
     // Copie os quatro valores públicos gerados por https://giscus.app/pt.
     //repo: '', repoId: '', category: '', categoryId: '',
-    data-repo="GuilhermeDalmoro/linha-nova",
-        data-repo-id="R_kgDOUV81Cg",
-        data-category="Announcements",
-        data-category-id="DIC_kwDOUV81Cs4DNfTP",
+        repo="GuilhermeDalmoro/linha-nova",
+        repoId="R_kgDOUV81Cg",
+        category="Announcements",
+        categoryId="DIC_kwDOUV81Cs4DNfTP",
 
     termPrefix: 'linha-nova',
     
