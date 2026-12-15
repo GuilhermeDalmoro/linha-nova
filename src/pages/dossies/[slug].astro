@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PostCard from '../../components/PostCard.astro';
+import DossieProgress from '../../components/DossieProgress.astro';
+import Icon from '../../components/Icon.astro';
+import config from '../../../site.config.mjs';
+import { getPosts, path, postPath, dossies, postsOfDossie, readingTime } from '../../lib/posts';
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return dossies.filter(d => postsOfDossie(posts, d.slug).length).map(d => ({ params: { slug: d.slug }, props: { dossie: d, parts: postsOfDossie(posts, d.slug) } }));
+}
+const { dossie, parts } = Astro.props;
+const minutes = parts.reduce((sum: number, p: any) => sum + readingTime(p), 0);
+---
+<BaseLayout title={dossie.title} description={dossie.description}>
+ <div class="container page-shell">
+  {config.features.breadcrumbs && <nav class="breadcrumb" aria-label="Caminho da página"><a href={path()}>Início</a><span aria-hidden="true">/</span><a href={path('dossies/')}>Dossiês</a><span aria-hidden="true">/</span><span>{dossie.title}</span></nav>}
+  <header class="page-heading"><p class="eyebrow">DOSSIÊ · {parts.length} {parts.length === 1 ? 'TEXTO' : 'TEXTOS'}{config.features.readingTime ? ` · ${minutes} MIN DE LEITURA` : ''}</p><h1>{dossie.title}</h1><p>{dossie.description}</p>
+   <p class="dossie-start"><a class="primary-button" href={postPath(parts[0])}>Começar pela parte 1 <Icon name="arrow" size={16}/></a> <span class="read-badge" data-dossie-progress data-ids={parts.map((p: any) => p.id).join(',')} hidden></span></p>
+  </header>
+  <ol class="dossie-timeline">{parts.map((part: any, i: number) => <li><span class="dossie-number" aria-hidden="true">{i + 1}</span><PostCard post={part}/></li>)}</ol>
+ </div>
+ <DossieProgress/>
+</BaseLayout>

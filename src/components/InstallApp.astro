@@ -1,0 +1,24 @@
+---
+import config from '../../site.config.mjs';
+---
+{config.features.offline && <>
+ <button type="button" class="install-button" data-install hidden>Instalar app</button>
+ <span class="install-hint" data-install-hint hidden>No iPhone: toque em Compartilhar e depois em “Adicionar à Tela de Início”.</span>
+</>}
+<script>
+ const button = document.querySelector<HTMLButtonElement>('[data-install]');
+ const hint = document.querySelector<HTMLElement>('[data-install-hint]');
+ if (button) {
+  let deferred: any = null;
+  const standalone = matchMedia('(display-mode: standalone)').matches || (navigator as any).standalone === true;
+  if (!standalone) {
+   addEventListener('beforeinstallprompt', (event) => { event.preventDefault(); deferred = event; button.hidden = false; });
+   if (/iphone|ipad|ipod/i.test(navigator.userAgent)) button.hidden = false;
+   button.addEventListener('click', async () => {
+    if (deferred) { deferred.prompt(); await deferred.userChoice.catch(() => null); deferred = null; button.hidden = true; }
+    else if (hint) hint.hidden = !hint.hidden;
+   });
+   addEventListener('appinstalled', () => { button.hidden = true; if (hint) hint.hidden = true; });
+  }
+ }
+</script>

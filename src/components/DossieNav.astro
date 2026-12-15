@@ -1,0 +1,14 @@
+---
+import config from '../../site.config.mjs';
+import { path, postPath, dossieOf, postsOfDossie } from '../lib/posts';
+const { post, posts } = Astro.props;
+const dossie = config.features.dossies ? dossieOf(post.data.dossie) : undefined;
+const parts = dossie ? postsOfDossie(posts, dossie.slug) : [];
+const index = parts.findIndex((p: any) => p.id === post.id);
+---
+{dossie && index >= 0 && <aside class="dossie-box" aria-labelledby="dossie-box-title">
+ <p class="eyebrow">DOSSIÊ · PARTE {index + 1} DE {parts.length}</p>
+ <h2 id="dossie-box-title"><a href={path(`dossies/${dossie.slug}/`)}>{dossie.title}</a></h2>
+ <ol class="dossie-parts">{parts.map((part: any) => <li>{part.id === post.id ? <span aria-current="page">{part.data.title}</span> : <a href={postPath(part)}>{part.data.title}</a>}</li>)}</ol>
+ {(parts[index - 1] || parts[index + 1]) && <div class="dossie-steps">{parts[index - 1] ? <a href={postPath(parts[index - 1])}>← Anterior</a> : <span></span>}{parts[index + 1] && <a href={postPath(parts[index + 1])}>Próxima parte →</a>}</div>}
+</aside>}

@@ -2,15 +2,16 @@
 import Logo from './Logo.astro';
 import Lines from './Lines.astro';
 import Icon from './Icon.astro';
-import { path, href, safeLink } from '../lib/posts';
+import InstallApp from './InstallApp.astro';
+import { path, href, safeLink, navItems } from '../lib/posts';
 import config from '../../site.config.mjs';
 const f = config.footer;
 const links = config.links.filter(x=>safeLink(x.url));
-const nav = config.nav.filter((item: { hidden?: boolean }) => !item.hidden);
+const nav = navItems('footer');
 ---
 <footer class="site-footer">
  <div class="container">
   <div class="footer-top"><div><a class="brand-link" href={path()} aria-label={`${config.brand.name} — início`}><Logo/></a>{f.tagline && <p>{f.tagline}</p>}</div><Lines large/></div>
-  <div class="footer-bottom"><span>© {new Date().getFullYear()} {f.copyright || config.brand.name}</span><nav aria-label="Links do rodapé">{nav.map((item: { label: string; path: string })=><a href={href(item.path)}>{item.label}</a>)}{config.features.rss && <a href={path('feed.xml')}><Icon name="rss" size={15}/> RSS</a>}{links.slice(0, f.socialLimit).map(link=><a href={link.url} target="_blank" rel="noopener noreferrer">{link.name}</a>)}{f.showAuthorLink && <a href={path('autor/')} class="author-link"><Icon name="key" size={14}/> {f.authorLinkLabel}</a>}</nav></div>
+  <div class="footer-bottom"><span>© {new Date().getFullYear()} {f.copyright || config.brand.name}</span><nav aria-label="Links do rodapé">{nav.map((item: { label: string; path: string })=><a href={href(item.path)}>{item.label}</a>)}{config.features.rss && <a href={path('feed.xml')}><Icon name="rss" size={15}/> RSS</a>}{links.slice(0, f.socialLimit).map(link=><a href={link.url} target="_blank" rel="noopener noreferrer">{link.name}</a>)}{config.features.favorites && <a href={path('favoritos/')}>Minha biblioteca</a>}{f.showAuthorLink && <a href={path('autor/')} class="author-link"><Icon name="key" size={14}/> {f.authorLinkLabel}</a>}<InstallApp/></nav></div>
  </div>
 </footer>

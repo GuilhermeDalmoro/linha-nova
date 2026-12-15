@@ -38,4 +38,21 @@ if(index.some(p=>p.title==='Um caderno em texto simples')){
  assert.equal(searchPosts(index,'uma-palavra-que-nao-existe-9172').length,0);
  assert(searchPosts(index,'caderno texto').some(p=>p.title==='Um caderno em texto simples'));
 }
+// Dossiês, app instalável (PWA) e leitura offline
+const dossiesComTextos=(config.dossies||[]).filter(d=>index.some(p=>p.dossie===d.slug));
+for(const d of dossiesComTextos)assert(existing.has(join(root,'dossies',d.slug,'index.html')),`Página do dossiê ausente: ${d.slug}`);
+assert(existing.has(join(root,'dossies','index.html')),'Página de dossiês ausente.');
+assert(existing.has(join(root,'atlas','index.html')),'Página do atlas ausente.');
+assert(existing.has(join(root,'favoritos','index.html')),'Página da biblioteca ausente.');
+if(config.features.offline){
+ const manifest=JSON.parse(await readFile(join(root,'manifest.webmanifest'),'utf8'));
+ assert(manifest.name&&manifest.start_url&&manifest.icons?.length>=2,'Manifesto do app incompleto.');
+ for(const icon of manifest.icons){assert(localFile(new URL(icon.src,origin)),`Ícone do app ausente: ${icon.src}`);}
+ const worker=await readFile(join(root,'sw.js'),'utf8');
+ assert(!worker.includes('__VERSION__'),'O service worker ficou sem versão.');
+ assert(existing.has(join(root,'offline','index.html')),'Página offline ausente.');
+}
+// Toda referência citada no texto (links #ref-...) precisa existir na lista de referências.
+for(const file of htmlFiles){const html=await readFile(file,'utf8');const label=relative(root,file);
+ for(const m of html.matchAll(/href="#(ref-[a-z0-9-]+)"/g))assert(html.includes(`id="${m[1]}"`),`Referência citada e não cadastrada em ${label}: ${m[1]}`);}
 console.log(`OK: ${htmlFiles.length} páginas, ${checked} referências locais, ${index.length} artigos, RSS, sitemap, metadados e busca. Base: ${base||'/'}`);

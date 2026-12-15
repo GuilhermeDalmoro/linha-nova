@@ -1,0 +1,163 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import config from '../../site.config.mjs';
+import { getPosts, postPath, path, slugify, allTags, categories, dossies, postsOfDossie } from '../lib/posts';
+const page = config.pages.atlas;
+const posts = await getPosts();
+const usedCategories = categories.filter(c => posts.some(p => p.data.category === c.name));
+const tags = allTags(posts);
+const nodes = [
+  ...usedCategories.map(c => ({ id: `c:${c.slug}`, kind: 'cat', label: c.name, url: path(`categoria/${c.slug}/`), color: c.color })),
+  ...posts.map(p => { const c = categories.find(x => x.name === p.data.category); return { id: `p:${p.id}`, kind: 'post', label: p.data.title, desc: p.data.description, url: postPath(p), color: c?.color || 'blue', cat: c ? `c:${c.slug}` : '' }; }),
+  ...tags.map(t => ({ id: `t:${slugify(t)}`, kind: 'tag', label: t, url: path(`tag/${slugify(t)}/`) })),
+];
+const edges: { a: string; b: string; kind: string }[] = [];
+for (const p of posts) {
+  const c = categories.find(x => x.name === p.data.category);
+  if (c) edges.push({ a: `p:${p.id}`, b: `c:${c.slug}`, kind: 'cat' });
+  for (const t of p.data.tags) edges.push({ a: `p:${p.id}`, b: `t:${slugify(t)}`, kind: 'tag' });
+}
+for (const d of dossies) { const parts = postsOfDossie(posts, d.slug); for (let i = 1; i < parts.length; i++) edges.push({ a: `p:${parts[i - 1].id}`, b: `p:${parts[i].id}`, kind: 'dossie' }); }
+const json = JSON.stringify({ nodes, edges }).replace(/</g, '\\u003c');
+---
+<BaseLayout title="Atlas de ideias" description={page.description}>
+ <div class="container page-shell">
+  <header class="page-heading">{page.eyebrow && <p class="eyebrow">{page.eyebrow}</p>}<h1>{page.title}</h1><p>{page.intro}</p></header>
+  <div class="atlas" data-atlas hidden>
+   <div class="atlas-controls" role="group" aria-label="Filtrar o mapa por categoria">
+    <button type="button" class="filter-chip" data-filter="all" aria-pressed="true">Tudo</button>
+    {usedCategories.map(c => <button type="button" class="filter-chip" data-filter={`c:${c.slug}`} aria-pressed="false">{c.name}</button>)}
+   </div>
+   <div class="atlas-stage"><svg id="atlas-svg" role="group" aria-label="Mapa de ideias: textos, categorias e assuntos conectados"></svg></div>
+   <ul class="atlas-legend" aria-hidden="true"><li><i class="dot dot-cat"></i> Categoria</li><li><i class="dot dot-post"></i> Texto</li><li><i class="dot dot-tag"></i> Assunto</li><li><i class="dash"></i> Sequência de um dossiê</li></ul>
+   <div class="atlas-detail" id="atlas-detail" aria-live="polite"><p class="search-hint">Escolha uma ideia no mapa para ver com o que ela se liga.</p></div>
+  </div>
+  <section class="atlas-index" aria-labelledby="atlas-index-title">
+   <h2 id="atlas-index-title">Ideias e onde elas aparecem</h2>
+   {tags.length ? <ul class="text-list">{tags.map(t => <li><a href={path(`tag/${slugify(t)}/`)}>#{t}</a> — {posts.filter(p => p.data.tags.includes(t)).map((p, i) => <><a href={postPath(p)}>{p.data.title}</a>{i < posts.filter(q => q.data.tags.includes(t)).length - 1 ? ', ' : ''}</>)}</li>)}</ul> : <p class="empty-note">Os assuntos aparecem aqui conforme os textos ganham tags.</p>}
+   <h2>Por categoria</h2>
+   <ul class="text-list">{usedCategories.map(c => <li><a href={path(`categoria/${c.slug}/`)}>{c.name}</a> — {posts.filter(p => p.data.category === c.name).map((p, i, all) => <><a href={postPath(p)}>{p.data.title}</a>{i < all.length - 1 ? ', ' : ''}</>)}</li>)}</ul>
+  </section>
+  <script type="application/json" id="atlas-data" set:html={json}></script>
+ </div>
+</BaseLayout>
+<script>
+ type Kind = 'cat' | 'post' | 'tag';
+ type N = { id: string; kind: Kind; label: string; url: string; color?: string; desc?: string; cat?: string; x: number; y: number; r: number };
+ type E = { a: string; b: string; kind: string };
+ const root = document.querySelector<HTMLElement>('[data-atlas]');
+ const svg = document.getElementById('atlas-svg') as unknown as SVGSVGElement | null;
+ const stage = document.querySelector<HTMLElement>('.atlas-stage');
+ const detail = document.getElementById('atlas-detail');
+ const dataEl = document.getElementById('atlas-data');
+ if (root && svg && stage && detail && dataEl) {
+  const raw = JSON.parse(dataEl.textContent || '{}') as { nodes: Omit<N, 'x' | 'y' | 'r'>[]; edges: E[] };
+  const NS = 'http://www.w3.org/2000/svg';
+  const radius: Record<Kind, number> = { cat: 17, post: 12, tag: 6 };
+  let nodes: N[] = []; let selected: string | null = null; let filter = 'all';
+  const adjacency = new Map<string, Set<string>>();
+  const make = <T extends keyof SVGElementTagNameMap>(tag: T, attrs: Record<string, string> = {}) => { const node = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v); return node; };
+  const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text);
+
+  // Posição dos nós: simulação de forças (Fruchterman–Reingold), calculada uma vez por tamanho de tela.
+  function layout(list: N[], edges: E[], W: number, H: number) {
+   const index = new Map(list.map((n, i) => [n.id, i]));
+   const k = Math.sqrt((W * H) / Math.max(1, list.length)) * 0.7;
+   list.forEach((n, i) => { const angle = i * 2.399963; const dist = Math.sqrt((i + 0.5) / list.length) * Math.min(W, H) * 0.38; n.x = W / 2 + Math.cos(angle) * dist; n.y = H / 2 + Math.sin(angle) * dist; });
+   let t = W / 7;
+   for (let step = 0; step < 420; step++) {
+    const dx = new Array(list.length).fill(0), dy = new Array(list.length).fill(0);
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+     let ex = list[i].x - list[j].x, ey = list[i].y - list[j].y; let d = Math.hypot(ex, ey) || 0.01;
+     const f = ((k * k) / d) * (1 + (list[i].r + list[j].r) / 40); ex /= d; ey /= d;
+     dx[i] += ex * f; dy[i] += ey * f; dx[j] -= ex * f; dy[j] -= ey * f;
+    }
+    for (const e of edges) {
+     const i = index.get(e.a), j = index.get(e.b); if (i === undefined || j === undefined) continue;
+     const ex = list[i].x - list[j].x, ey = list[i].y - list[j].y; const d = Math.hypot(ex, ey) || 0.01; const f = (d * d) / k * (e.kind === 'dossie' ? 0.7 : 0.45);
+     dx[i] -= (ex / d) * f; dy[i] -= (ey / d) * f; dx[j] += (ex / d) * f; dy[j] += (ey / d) * f;
+    }
+    list.forEach((n, i) => {
+     dx[i] -= (n.x - W / 2) * 0.08; dy[i] -= (n.y - H / 2) * 0.08; // gravidade suave ao centro
+     const d = Math.hypot(dx[i], dy[i]) || 0.01; const m = Math.min(d, t);
+     n.x += (dx[i] / d) * m; n.y += (dy[i] / d) * m;
+     n.x = Math.min(W - 70, Math.max(70, n.x)); n.y = Math.min(H - 40, Math.max(34, n.y));
+    });
+    t *= 0.985;
+   }
+  }
+
+  const visible = (n: N) => {
+   if (filter === 'all') return true;
+   if (n.id === filter) return true;
+   if (n.kind === 'post') return n.cat === filter;
+   if (n.kind === 'tag') return raw.edges.some(e => (e.a === n.id || e.b === n.id) && nodes.some(p => p.kind === 'post' && p.cat === filter && (e.a === p.id || e.b === p.id)));
+   return false;
+  };
+
+  function select(id: string | null) {
+   selected = id;
+   const near = new Set<string>(id ? [id, ...(adjacency.get(id) || [])] : []);
+   svg!.dataset.focus = id ? 'true' : 'false';
+   svg!.querySelectorAll<SVGElement>('[data-node]').forEach(g => g.classList.toggle('is-on', near.has(g.dataset.node!)));
+   svg!.querySelectorAll<SVGElement>('[data-edge]').forEach(l => l.classList.toggle('is-on', !!id && near.has(l.dataset.a!) && near.has(l.dataset.b!) && (l.dataset.a === id || l.dataset.b === id)));
+   detail!.replaceChildren();
+   const node = nodes.find(n => n.id === id);
+   if (!node) { const p = document.createElement('p'); p.className = 'search-hint'; p.textContent = 'Escolha uma ideia no mapa para ver com o que ela se liga.'; detail!.append(p); return; }
+   const kind = document.createElement('p'); kind.className = 'eyebrow'; kind.textContent = node.kind === 'post' ? 'TEXTO' : node.kind === 'cat' ? 'CATEGORIA' : 'ASSUNTO';
+   const title = document.createElement('h2'); title.textContent = node.label;
+   detail!.append(kind, title);
+   if (node.desc) { const d = document.createElement('p'); d.textContent = node.desc; detail!.append(d); }
+   const open = document.createElement('a'); open.className = 'text-link'; open.href = node.url; open.textContent = node.kind === 'post' ? 'Ler o texto →' : 'Ver tudo →'; detail!.append(open);
+   const links = [...(adjacency.get(node.id) || [])].map(x => nodes.find(n => n.id === x)).filter((n): n is N => !!n);
+   if (links.length) {
+    const label = document.createElement('p'); label.className = 'atlas-near-label'; label.textContent = 'Ligada a:'; const list = document.createElement('div'); list.className = 'atlas-near';
+    for (const n of links) { const b = document.createElement('button'); b.type = 'button'; b.className = 'filter-chip'; b.textContent = n.label; b.addEventListener('click', () => select(n.id)); list.append(b); }
+    detail!.append(label, list);
+   }
+  }
+
+  function draw() {
+   const W = Math.max(320, Math.min(1100, Math.round(stage!.clientWidth))); const H = W < 600 ? 560 : 640;
+   svg!.setAttribute('viewBox', `0 0 ${W} ${H}`); svg!.style.height = `${H}px`;
+   nodes = raw.nodes.map(n => ({ ...n, x: 0, y: 0, r: radius[n.kind] }));
+   adjacency.clear(); nodes.forEach(n => adjacency.set(n.id, new Set()));
+   raw.edges.forEach(e => { adjacency.get(e.a)?.add(e.b); adjacency.get(e.b)?.add(e.a); });
+   layout(nodes, raw.edges, W, H);
+   svg!.replaceChildren();
+   const byId = new Map(nodes.map(n => [n.id, n]));
+   const edgeLayer = make('g'); const nodeLayer = make('g');
+   for (const e of raw.edges) { const a = byId.get(e.a), b = byId.get(e.b); if (!a || !b) continue; const line = make('line', { x1: a.x.toFixed(1), y1: a.y.toFixed(1), x2: b.x.toFixed(1), y2: b.y.toFixed(1), class: `atlas-edge atlas-edge-${e.kind}` }); line.dataset.edge = ''; line.dataset.a = e.a; line.dataset.b = e.b; edgeLayer.append(line); }
+   for (const n of nodes) {
+    const a = make('a', { href: n.url, class: `atlas-node atlas-${n.kind}`, transform: `translate(${n.x.toFixed(1)} ${n.y.toFixed(1)})` });
+    a.dataset.node = n.id; if (n.color) a.style.setProperty('--node', `var(--${n.color})`);
+    const title = make('title'); title.textContent = n.desc ? `${n.label} — ${n.desc}` : n.label;
+    const circle = make('circle', { r: String(n.r) });
+    const text = make('text', { y: String(n.r + 15), 'text-anchor': 'middle' }); text.textContent = clip(n.label, n.kind === 'post' ? 30 : 22);
+    a.append(title, circle, text);
+    a.addEventListener('click', (event) => { event.preventDefault(); select(selected === n.id ? null : n.id); });
+    a.addEventListener('mouseenter', () => { if (!selected) { svg!.dataset.focus = 'true'; const near = new Set([n.id, ...(adjacency.get(n.id) || [])]); svg!.querySelectorAll<SVGElement>('[data-node]').forEach(g => g.classList.toggle('is-on', near.has(g.dataset.node!))); svg!.querySelectorAll<SVGElement>('[data-edge]').forEach(l => l.classList.toggle('is-on', (l.dataset.a === n.id || l.dataset.b === n.id))); } });
+    a.addEventListener('mouseleave', () => { if (!selected) { svg!.dataset.focus = 'false'; svg!.querySelectorAll('.is-on').forEach(x => x.classList.remove('is-on')); } });
+    nodeLayer.append(a);
+   }
+   svg!.append(edgeLayer, nodeLayer);
+   applyFilter();
+   if (selected) select(selected);
+  }
+
+  function applyFilter() {
+   const show = new Set(nodes.filter(visible).map(n => n.id));
+   svg!.querySelectorAll<SVGElement>('[data-node]').forEach(g => g.classList.toggle('is-hidden', !show.has(g.dataset.node!)));
+   svg!.querySelectorAll<SVGElement>('[data-edge]').forEach(l => l.classList.toggle('is-hidden', !(show.has(l.dataset.a!) && show.has(l.dataset.b!))));
+  }
+
+  root.hidden = false;
+  draw();
+  root.querySelectorAll<HTMLButtonElement>('[data-filter]').forEach(button => button.addEventListener('click', () => {
+   filter = button.dataset.filter!; root.querySelectorAll('[data-filter]').forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+   applyFilter(); if (selected && !nodes.find(n => n.id === selected && visible(n))) select(null);
+  }));
+  let width = stage.clientWidth; let timer: ReturnType<typeof setTimeout>;
+  addEventListener('resize', () => { clearTimeout(timer); timer = setTimeout(() => { if (Math.abs(stage.clientWidth - width) > 40) { width = stage.clientWidth; draw(); } }, 250); });
+ }
+</script>

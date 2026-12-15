@@ -22,3 +22,12 @@ export const href = (url: string) => (isExternal(url) || /^mailto:/i.test(url) ?
 export const fill = (text = '') => text
   .replaceAll('{author}', siteConfig.author).replaceAll('{bio}', siteConfig.bio).replaceAll('{brand}', siteConfig.brand.name)
   .replaceAll('{feed}', path('feed.xml')).replaceAll('{links}', path('links/')).replaceAll('{textos}', path('textos/')).replaceAll('{sobre}', path('sobre/'));
+
+export type Dossie = { slug: string; title: string; description: string };
+export const dossies: Dossie[] = siteConfig.dossies || [];
+export const dossieOf = (slug?: string) => dossies.find(d => d.slug === slug);
+export const postsOfDossie = (posts: Post[], slug: string) => posts
+  .filter(p => p.data.dossie === slug)
+  .sort((a, b) => (a.data.dossieOrder ?? 999) - (b.data.dossieOrder ?? 999) || a.data.date.valueOf() - b.data.date.valueOf());
+export const navItems = (where: 'header' | 'footer') => siteConfig.nav.filter((item: { hidden?: boolean; where?: string; feature?: string }) =>
+  !item.hidden && (!item.where || item.where === 'both' || item.where === where) && (!item.feature || (siteConfig.features as Record<string, boolean>)[item.feature] !== false));

@@ -1,0 +1,14 @@
+<script>
+ // Preenche "2 de 3 lidos" nos dossiês, a partir da biblioteca do leitor.
+ import { readStore } from '../lib/leitura';
+ const fill = () => {
+  const store = readStore();
+  document.querySelectorAll<HTMLElement>('[data-dossie-progress]').forEach(node => {
+   const ids = (node.dataset.ids || '').split(',').filter(Boolean);
+   const read = ids.filter(id => store[id]?.read).length;
+   node.textContent = read ? `${read} de ${ids.length} lidos` : '';
+   node.hidden = !read;
+  });
+ };
+ fill(); addEventListener('leitura:change', fill); addEventListener('pageshow', fill);
+</script>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { path } from '../lib/posts';
+---
+<BaseLayout title="Sem conexão" description="Você está sem internet. Veja os textos disponíveis neste aparelho." noindex>
+ <div class="container page-shell">
+  <header class="page-heading"><p class="eyebrow">SEM INTERNET</p><h1>Você está offline.</h1><p>Esta página não foi guardada neste aparelho. Os textos que você já abriu ou salvou continuam disponíveis abaixo.</p></header>
+  <div id="offline-list" class="library" aria-live="polite"></div>
+  <p><a class="text-link" href={path()}>Tentar voltar ao início</a></p>
+ </div>
+</BaseLayout>
+<script>
+ import { SAVED_CACHE, readStore, safeUrl } from '../lib/leitura';
+ const root = document.getElementById('offline-list')!;
+ (async () => {
+  const urls = new Map<string, string>();
+  try {
+   for (const name of [SAVED_CACHE, 'ln-paginas-v1']) {
+    if (!(await caches.has(name))) continue;
+    for (const req of await (await caches.open(name)).keys()) {
+     const u = new URL(req.url);
+     if (u.origin === location.origin && /\/textos\/[^/]+\/$/.test(u.pathname)) urls.set(u.pathname, '');
+    }
+   }
+  } catch {}
+  const store = Object.values(readStore());
+  const items = [...urls.keys()].map(url => ({ url, title: store.find(e => e.url === url)?.title || decodeURIComponent(url.split('/').filter(Boolean).pop() || '').replace(/-/g, ' ') })).filter(i => safeUrl(i.url));
+  if (!items.length) { const p = document.createElement('p'); p.className = 'empty-note'; p.textContent = 'Ainda não há textos guardados neste aparelho.'; root.append(p); return; }
+  const list = document.createElement('ul'); list.className = 'text-list';
+  for (const item of items) { const li = document.createElement('li'); const a = document.createElement('a'); a.href = item.url; a.textContent = item.title; li.append(a); list.append(li); }
+  root.append(list);
+ })();
+</script>

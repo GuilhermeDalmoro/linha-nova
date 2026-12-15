@@ -11,6 +11,8 @@ featured: true
 draft: false
 cover: /images/55e1031d6c738d8ac365156ce034f9dd.jpg
 coverAlt: "Pintura a óleo de uma mulher de cabelos ruivos e ombros nus, curvada, com o rosto escondido entre as mãos."
+dossie: sentimentos
+dossieOrder: 3
 ---
 
 

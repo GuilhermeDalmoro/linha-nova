@@ -25,6 +25,6 @@ function localPaths() {
 }
 export default defineConfig({
   site, base, output: 'static', trailingSlash: 'always',
-  markdown: { remarkPlugins: [localPaths], shikiConfig: { theme: 'github-dark' } },
+  markdown: { remarkPlugins: [localPaths], remarkRehype: { footnoteLabel: 'Notas', footnoteBackLabel: 'Voltar ao texto' }, shikiConfig: { theme: 'github-dark' } },
   vite: { define: { __AUTHOR_REPOSITORY__: JSON.stringify(config.repository || github || '') } },
 });

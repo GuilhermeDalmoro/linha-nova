@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import config from '../../site.config.mjs';
+const page = config.pages.favoritos;
+---
+<BaseLayout title="Minha biblioteca" description={page.description} noindex>
+ <div class="container page-shell">
+  <header class="page-heading">{page.eyebrow && <p class="eyebrow">{page.eyebrow}</p>}<h1>{page.title}</h1><p>{page.intro}</p></header>
+  <noscript><p class="empty-note">A biblioteca pessoal precisa de JavaScript para funcionar.</p></noscript>
+  <div id="library" class="library" aria-live="polite"></div>
+  <section class="library-backup" aria-labelledby="backup-title">
+   <h2 id="backup-title">Levar para outro aparelho</h2>
+   <p>Sua biblioteca não fica em nenhum servidor. Para usar em outro celular ou computador, baixe um arquivo e importe lá.</p>
+   <div class="share-actions"><button type="button" class="share-button" id="export-library">Baixar meus dados</button><label class="share-button" for="import-library">Importar arquivo</label><input id="import-library" type="file" accept="application/json,.json" hidden/></div>
+   <p class="status-message" id="library-status" role="status" hidden></p>
+  </section>
+ </div>
+</BaseLayout>
+<script>
+ import { readStore, patch, forget, importStore, inProgress, percent, safeUrl, removeOffline, type Entry } from '../lib/leitura';
+ const root = document.getElementById('library')!;
+ const status = document.getElementById('library-status')!;
+ const say = (text: string) => { status.textContent = text; status.hidden = !text; };
+ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, className = '', text = '') => { const node = document.createElement(tag); if (className) node.className = className; if (text) node.textContent = text; return node; };
+ const card = (entry: Entry, resume: boolean) => {
+  const article = el('article', 'post-card'); const main = el('div', 'post-main');
+  if (entry.category) main.append(el('span', 'category-badge', entry.category));
+  const h = el('h2'); const a = el('a', '', entry.title); a.href = resume ? `${entry.url}#retomar` : entry.url; h.append(a); main.append(h);
+  const meta = el('div', 'post-meta');
+  const bits = [entry.minutes ? `${entry.minutes} min de leitura` : '', entry.read ? 'Lido ✓' : (entry.progress || 0) > 0.02 ? `${percent(entry)}% lido` : '', entry.offline ? 'Disponível offline' : ''].filter(Boolean);
+  meta.textContent = bits.join(' · '); main.append(meta);
+  if (!entry.read && (entry.progress || 0) > 0.02) { const bar = el('span', 'fav-bar'); const fill = el('i'); fill.style.width = `${percent(entry)}%`; bar.append(fill); main.append(bar); }
+  const actions = el('div', 'fav-actions');
+  if (entry.saved) { const b = el('button', 'subtle-link', 'Tirar dos salvos'); b.type = 'button'; b.addEventListener('click', () => patch(entry.id, { saved: false })); actions.append(b); }
+  if (entry.offline) { const b = el('button', 'subtle-link', 'Remover cópia offline'); b.type = 'button'; b.addEventListener('click', async () => { await removeOffline(entry.url); patch(entry.id, { offline: false }); }); actions.append(b); }
+  if (entry.read || (entry.progress || 0) > 0.02) { const b = el('button', 'subtle-link', 'Zerar progresso'); b.type = 'button'; b.addEventListener('click', () => patch(entry.id, { progress: 0, read: false })); actions.append(b); }
+  if (!entry.saved && !entry.offline && !entry.read && (entry.progress || 0) <= 0.02) { const b = el('button', 'subtle-link', 'Esquecer'); b.type = 'button'; b.addEventListener('click', () => forget(entry.id)); actions.append(b); }
+  main.append(actions); article.append(main);
+  return article;
+ };
+ const section = (title: string, entries: Entry[], resume = false) => {
+  if (!entries.length) return;
+  const s = el('section', 'library-section'); s.append(el('h2', '', `${title} (${entries.length})`));
+  entries.forEach(e => s.append(card(e, resume))); root.append(s);
+ };
+ const render = () => {
+  const entries = Object.values(readStore()).filter(e => e && typeof e.title === 'string' && e.title && safeUrl(e.url));
+  const newest = (a: Entry, b: Entry) => (b.updated || 0) - (a.updated || 0);
+  root.replaceChildren();
+  section('Continuar lendo', entries.filter(inProgress).sort(newest), true);
+  section('Salvos', entries.filter(e => e.saved).sort(newest));
+  section('Disponíveis offline', entries.filter(e => e.offline).sort(newest));
+  section('Já lidos', entries.filter(e => e.read).sort(newest));
+  if (!root.children.length) {
+   const empty = el('div', 'empty-state'); empty.append(el('h2', '', 'Sua biblioteca está vazia.'), el('p', '', 'Abra um texto e use “Salvar” para guardá-lo aqui. O ponto em que você parou também fica registrado automaticamente.'));
+   root.append(empty);
+  }
+ };
+ render(); addEventListener('leitura:change', render);
+ document.getElementById('export-library')!.addEventListener('click', () => {
+  const blob = new Blob([JSON.stringify(readStore(), null, 2)], { type: 'application/json' });
+  const link = el('a'); link.href = URL.createObjectURL(blob); link.download = 'linha-nova-minha-biblioteca.json'; document.body.append(link); link.click(); link.remove(); URL.revokeObjectURL(link.href);
+  say('Arquivo baixado.');
+ });
+ document.getElementById('import-library')!.addEventListener('change', async (event) => {
+  const input = event.target as HTMLInputElement; const file = input.files?.[0]; if (!file) return;
+  try { const count = importStore(await file.text()); say(`${count} ${count === 1 ? 'texto importado' : 'textos importados'}.`); }
+  catch { say('Esse arquivo não parece ser uma biblioteca da Linha Nova.'); }
+  input.value = '';
+ });
+</script>

@@ -55,12 +55,15 @@ export default {
 
   // ── 3. MENU ────────────────────────────────────────────────────────────────
   // path relativo ('textos/') ou endereço completo ('https://...'). hidden: true esconde.
+  // where: 'header' | 'footer' | 'both' (padrão). feature: some se o recurso estiver desligado em "features".
   nav: [
     { label: 'Início', path: '' },
     { label: 'Textos', path: 'textos/' },
-    { label: 'Categorias', path: 'categorias/' },
+    { label: 'Dossiês', path: 'dossies/', feature: 'dossies' },
+    { label: 'Atlas', path: 'atlas/', feature: 'atlas' },
+    { label: 'Categorias', path: 'categorias/', where: 'footer' },
     { label: 'Sobre', path: 'sobre/' },
-    { label: 'Links', path: 'links/' },
+    { label: 'Links', path: 'links/', where: 'footer' },
   ],
 
   // ── 4. CATEGORIAS (fonte única: o site, o editor e a validação usam esta lista) ──
@@ -72,6 +75,12 @@ export default {
     { name: 'Filosofia', slug: 'filosofia', color: 'blue', description: 'Demorar um pouco mais nas boas perguntas.' },
     { name: 'Cultura', slug: 'cultura', color: 'blue', description: 'Livros, arte e modos de enxergar o cotidiano.' },
     { name: 'Tecnologia', slug: 'tecnologia', color: 'blue', description: 'Ferramentas, código e uma internet mais nossa.' },
+  ],
+
+  // ── 4b. DOSSIÊS (séries de textos para ler em ordem) ───────────────────────
+  // Para colocar um texto num dossiê, no topo dele: dossie: "slug"  e  dossieOrder: 1
+  dossies: [
+    { slug: 'sentimentos', title: 'Sentir e pensar', description: 'Amor, melancolia e impotência: o que sentimos e como a filosofia e a literatura tentam nomear isso.' },
   ],
 
   // ── 5. PÁGINA INICIAL ──────────────────────────────────────────────────────
@@ -110,6 +119,25 @@ export default {
       title: 'Por onde começar?',
       intro: 'Escolha um assunto. Siga a linha que despertar sua curiosidade.',
       tagsTitle: 'Outras linhas de leitura',
+    },
+    dossies: {
+      description: 'Conjuntos de textos para ler em ordem, como capítulos de uma conversa mais longa.',
+      eyebrow: 'LEITURA EM SÉRIE',
+      title: 'Dossiês.',
+      intro: 'Conjuntos de textos que se leem em ordem, como capítulos de uma conversa mais longa.',
+      emptyText: 'Os primeiros dossiês estão sendo montados.',
+    },
+    atlas: {
+      description: 'Um mapa interativo de como os textos, assuntos e dossiês da Linha Nova se conectam.',
+      eyebrow: 'MAPA DAS IDEIAS',
+      title: 'Atlas de ideias.',
+      intro: 'Como os textos, os assuntos e os dossiês se ligam entre si. Toque em uma ideia para ver seus vizinhos.',
+    },
+    favoritos: {
+      description: 'Sua biblioteca pessoal: textos salvos, leituras em andamento e textos disponíveis sem internet.',
+      eyebrow: 'SÓ NESTE DISPOSITIVO',
+      title: 'Minha biblioteca.',
+      intro: 'Textos salvos, leituras em andamento e o que já está disponível sem internet. Tudo fica guardado apenas neste navegador.',
     },
     links: {
       description: 'Os caminhos para acompanhar a Linha Nova e encontrar seu autor.',
@@ -151,7 +179,17 @@ export default {
     share: true, comments: true, pagination: true,
     tags: true, breadcrumbs: true,
     search: true, themeToggle: true, rss: true,
+    // recursos de leitura
+    dossies: true,     // páginas /dossies/ e caixa "Parte X de Y" nos textos
+    atlas: true,       // mapa interativo das ideias
+    favorites: true,   // salvar textos, progresso de leitura e "Continuar lendo"
+    offline: true,     // app instalável (PWA) e leitura sem internet
+    references: true,  // notas e referências com pop-up
   },
+
+  // ── 7b. APP (PWA) ─────────────────────────────────────────────────────────
+  // Nome, cores e ícones do app instalado. Vazio = usa título e cores do site.
+  pwa: { name: '', shortName: '', description: '', themeColor: '', backgroundColor: '', display: 'standalone' },
 
   share: {
     title: 'Uma boa conversa começa com um texto.',

@@ -1,0 +1,61 @@
+---
+import config from '../../site.config.mjs';
+---
+{config.features.references && <span data-ref-tools hidden></span>}
+<script>
+ // Referências interativas: passar o mouse, focar ou tocar em uma nota ou citação abre um cartão com o conteúdo.
+ // Funciona com notas de rodapé do Markdown ([^1]) e com links para a lista de referências ([Platão](#ref-platao)).
+ const prose = document.querySelector('[data-ref-tools]') ? document.querySelector<HTMLElement>('article .prose') : null;
+ if (prose) {
+  let pop: HTMLElement | null = null; let anchor: HTMLAnchorElement | null = null; let timer: ReturnType<typeof setTimeout> | undefined;
+  const cleanClone = (node: Element) => {
+   const clone = node.cloneNode(true) as HTMLElement;
+   clone.removeAttribute('id'); clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+   clone.querySelectorAll('[data-footnote-backref], .ref-actions').forEach(n => n.remove());
+   return clone;
+  };
+  const triggers = () => [...prose.querySelectorAll<HTMLAnchorElement>('a[data-footnote-ref], a[href^="#ref-"]')];
+  const contentFor = (a: HTMLAnchorElement) => {
+   const id = decodeURIComponent((a.getAttribute('href') || '').slice(1));
+   const target = id ? document.getElementById(id) : null;
+   if (!target) return null;
+   const isNote = a.hasAttribute('data-footnote-ref');
+   return { node: cleanClone(isNote ? target : target.querySelector('.ref-body') || target), label: isNote ? 'Nota' : 'Referência', hint: isNote ? 'Toque de novo para ir à nota.' : 'Toque de novo para ir à lista de referências.' };
+  };
+  const close = () => { clearTimeout(timer); pop?.remove(); pop = null; anchor?.removeAttribute('aria-describedby'); anchor?.removeAttribute('data-open'); anchor = null; };
+  const open = (a: HTMLAnchorElement) => {
+   if (anchor === a && pop) return;
+   close();
+   const content = contentFor(a); if (!content) return;
+   pop = document.createElement('div'); pop.className = 'ref-popover'; pop.setAttribute('role', 'tooltip'); pop.id = 'ref-popover';
+   const label = document.createElement('span'); label.className = 'ref-popover-label'; label.textContent = content.label;
+   const hint = document.createElement('span'); hint.className = 'ref-popover-hint'; hint.textContent = content.hint;
+   pop.append(label, content.node, hint);
+   prose.append(pop);
+   a.setAttribute('aria-describedby', 'ref-popover'); a.dataset.open = 'true'; anchor = a;
+   const base = prose.getBoundingClientRect(); const r = a.getBoundingClientRect();
+   const width = Math.min(360, prose.clientWidth);
+   const left = Math.min(Math.max(0, r.left - base.left - 8), Math.max(0, prose.clientWidth - width));
+   pop.style.width = `${width}px`; pop.style.left = `${left}px`; pop.style.top = `${r.bottom - base.top + 8}px`;
+   pop.addEventListener('mouseenter', () => clearTimeout(timer)); pop.addEventListener('mouseleave', later);
+  };
+  const later = () => { clearTimeout(timer); timer = setTimeout(close, 220); };
+  for (const a of triggers()) {
+   a.addEventListener('mouseenter', () => { if (matchMedia('(hover: hover)').matches) open(a); });
+   a.addEventListener('mouseleave', later);
+   a.addEventListener('focus', () => { if (a.matches(':focus-visible')) open(a); }); // só para quem navega pelo teclado
+   a.addEventListener('blur', later);
+   // Primeiro toque abre o cartão; o segundo segue o link (útil no celular e no teclado).
+   a.addEventListener('click', (event) => { if (!(anchor === a && pop)) { event.preventDefault(); open(a); } else close(); });
+  }
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
+  document.addEventListener('click', (e) => { const t = e.target as Node; if (pop && !pop.contains(t) && !(anchor && anchor.contains(t))) close(); });
+  // Copiar citação
+  const status = document.querySelector<HTMLElement>('#ref-status');
+  document.querySelectorAll<HTMLButtonElement>('.ref-copy').forEach(button => button.addEventListener('click', async () => {
+   const text = button.dataset.citation || '';
+   try { await navigator.clipboard.writeText(text); if (status) { status.hidden = false; status.textContent = 'Citação copiada.'; setTimeout(() => { status.hidden = true; }, 2500); } }
+   catch { window.prompt('Copie a citação:', text); }
+  }));
+ }
+</script>

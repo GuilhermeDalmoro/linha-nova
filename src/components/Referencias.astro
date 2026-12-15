@@ -1,0 +1,14 @@
+---
+import config from '../../site.config.mjs';
+const { references = [] } = Astro.props;
+// Citação em formato simples (inspirado na ABNT) para o botão "Copiar citação".
+const cite = (r: any) => [r.author && `${r.author}.`, `${r.title}${r.year ? `, ${r.year}` : ''}.`, r.url && `Disponível em: ${r.url}.`].filter(Boolean).join(' ');
+---
+{config.features.references && references.length > 0 && <section class="referencias" id="referencias" aria-labelledby="referencias-title">
+ <h2 id="referencias-title">Referências</h2>
+ <ol>{references.map((r: any) => <li id={`ref-${r.id}`} class="ref-item">
+  <div class="ref-body">{r.author && <span class="ref-author">{r.author}. </span>}<cite>{r.title}</cite>{r.year && <span>, {r.year}</span>}.{r.note && <span class="ref-note"> {r.note}</span>}</div>
+  <div class="ref-actions">{r.url && <a href={r.url} target="_blank" rel="noopener noreferrer">Abrir fonte ↗</a>}<button type="button" class="ref-copy" data-citation={cite(r)}>Copiar citação</button></div>
+ </li>)}</ol>
+ <p class="status-message" role="status" id="ref-status" hidden></p>
+</section>}

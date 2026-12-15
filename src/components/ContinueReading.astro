@@ -1,0 +1,23 @@
+---
+import config from '../../site.config.mjs';
+---
+{config.features.favorites && <aside class="continue-reading" data-continue hidden aria-label="Continuar lendo">
+ <span class="eyebrow">CONTINUAR LENDO</span>
+ <a class="continue-link" href="#" data-continue-link><strong data-continue-title></strong> <span data-continue-percent></span></a>
+</aside>}
+<script>
+ import { readStore, inProgress, percent, safeUrl } from '../lib/leitura';
+ const box = document.querySelector<HTMLElement>('[data-continue]');
+ if (box) {
+  const link = box.querySelector<HTMLAnchorElement>('[data-continue-link]')!;
+  const title = box.querySelector<HTMLElement>('[data-continue-title]')!;
+  const pct = box.querySelector<HTMLElement>('[data-continue-percent]')!;
+  const show = () => {
+   const entries = Object.values(readStore()).filter(e => e && safeUrl(e.url) && e.title && inProgress(e)).sort((a, b) => (b.updated || 0) - (a.updated || 0));
+   const best = entries[0];
+   if (!best) { box.hidden = true; return; }
+   link.href = `${best.url}#retomar`; title.textContent = best.title; pct.textContent = `· ${percent(best)}% lido`; box.hidden = false;
+  };
+  show();
+ }
+</script>

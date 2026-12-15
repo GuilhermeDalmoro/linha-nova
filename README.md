@@ -92,10 +92,46 @@ Quase tudo é controlado por **`site.config.mjs`**, com comentários em cada blo
 | Redes de compartilhamento | `share.networks` |
 | Imagem padrão nas prévias do WhatsApp/X | `seo.defaultImage` |
 | Qualquer ajuste visual extra | `customCss` |
+| Dossiês (séries de textos) | `dossies` e, em cada texto, `dossie` e `dossieOrder` |
+| Ligar/desligar dossiês, atlas, favoritos, app offline e referências | `features` |
+| Nome e cores do app instalado | `pwa` |
 
 Em cada texto (`content/posts/*.md`) também é possível usar `coverPosition: "center top"` para escolher o recorte da capa.
 
 Depois de editar, rode `npm run build` e `npm run verificar` (o GitHub faz isso sozinho ao publicar).
+
+## Recursos de leitura
+
+**Dossiês.** Defina o dossiê em `dossies` no `site.config.mjs` e, no topo de cada texto, escreva `dossie: sentimentos` e `dossieOrder: 1` (2, 3…). O texto ganha a caixa "Parte X de Y" e o dossiê ganha sua página em `/dossies/`.
+
+**Minha biblioteca.** Cada texto tem os botões *Salvar* e *Ler offline*, uma barra de progresso e a volta ao ponto em que a pessoa parou. Tudo fica no navegador do leitor (`localStorage`), sem servidor; a página `/favoritos/` permite exportar e importar os dados.
+
+**App e leitura offline (PWA).** O site pode ser instalado no celular e abre sem internet os textos que a pessoa já leu ou salvou. O service worker é gerado a cada build, então cada publicação atualiza os leitores sozinha. O nome e as cores do app vêm de `pwa` e do tema; os ícones ficam em `public/icons/`.
+
+**Atlas de ideias.** O mapa em `/atlas/` é montado sozinho a partir de categorias, tags e dossiês. Quanto mais tags nos textos, mais conexões aparecem.
+
+**Referências interativas.** Duas formas, que podem ser misturadas:
+1. Notas de rodapé do Markdown: no texto `...frase.[^1]` e, no fim do arquivo, `[^1]: Texto da nota.` Elas viram cartões ao passar o mouse, focar ou tocar.
+2. Lista de referências no topo do texto:
+
+```yaml
+references:
+  - id: platao            # só letras minúsculas, números e hífen
+    author: Platão
+    title: O Banquete
+    year: 1999            # opcional
+    url: https://...      # opcional
+    note: Comentário curto. # opcional
+```
+
+No texto, cite com um link para `#ref-` + o id: `[Platão](#ref-platao)`. A lista aparece no fim do texto com *Abrir fonte* e *Copiar citação*.
+
+**Comentários (Giscus).** O componente já está pronto; só faltam quatro códigos públicos:
+1. No repositório, vá em *Settings → General → Features* e ligue **Discussions**.
+2. Em *Discussions*, crie uma categoria chamada "Comentários" (tipo **Announcements**).
+3. Instale o app do Giscus no repositório: https://github.com/apps/giscus
+4. Em https://giscus.app/pt, informe `usuario/repositorio`, escolha a categoria e copie `repoId` e `categoryId`.
+5. Cole os quatro valores em `comments` no `site.config.mjs` (`repo`, `repoId`, `category`, `categoryId`).
 
 ## Licença
 

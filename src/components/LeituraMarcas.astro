@@ -1,0 +1,26 @@
+---
+import config from '../../site.config.mjs';
+---
+{config.features.favorites && <span data-marcas hidden></span>}
+<script>
+ // Marca nos cartões de texto o que o leitor já leu, está lendo ou salvou.
+ import { readStore } from '../lib/leitura';
+ if (document.querySelector('[data-marcas]')) {
+  const mark = () => {
+   const store = readStore();
+   document.querySelectorAll<HTMLElement>('.post-card[data-post-id]').forEach(card => {
+    const entry = store[card.dataset.postId!];
+    const meta = card.querySelector('.post-meta'); if (!meta) return;
+    let badge = meta.querySelector<HTMLElement>('.read-badge');
+    let label = '';
+    if (entry?.read) label = 'Lido ✓';
+    else if ((entry?.progress || 0) > 0.02) label = `${Math.round((entry.progress || 0) * 100)}% lido`;
+    else if (entry?.saved) label = 'Salvo';
+    if (!label) { badge?.remove(); return; }
+    if (!badge) { badge = document.createElement('span'); badge.className = 'read-badge'; meta.append(badge); }
+    badge.textContent = label;
+   });
+  };
+  mark(); addEventListener('leitura:change', mark); addEventListener('pageshow', mark);
+ }
+</script>

@@ -3,8 +3,10 @@ import '@fontsource-variable/newsreader/wght.css';
 import '@fontsource-variable/newsreader/wght-italic.css';
 import '@fontsource-variable/inter/wght.css';
 import '../styles/global.css';
+import '../styles/recursos.css';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
+import LeituraMarcas from '../components/LeituraMarcas.astro';
 import config from '../../site.config.mjs';
 import { path, absolute, imagePath } from '../lib/posts';
 import { themeCss } from '../lib/theme';
@@ -25,6 +27,7 @@ const jsonLd = article ? {'@context':'https://schema.org','@type':'BlogPosting',
   <meta name="generator" content={Astro.generator}/><title>{fullTitle}</title>
   <meta name="description" content={description}/><link rel="canonical" href={canonical}/>
   <meta name="theme-color" content={themeColor}/>
+  {config.features.offline && <><link rel="manifest" href={path('manifest.webmanifest')}/><link rel="apple-touch-icon" href={path('icons/apple-touch-icon.png')}/><meta name="apple-mobile-web-app-title" content={config.brand.name}/></>}
   <link rel="icon" type="image/svg+xml" href={path('favicon.svg')}/>
   {config.features.rss && <link rel="alternate" type="application/rss+xml" title={`${config.brand.name} — RSS`} href={absolute('feed.xml')}/>}
   <meta property="og:locale" content={config.locale}/><meta property="og:site_name" content={config.brand.name}/>
@@ -38,5 +41,5 @@ const jsonLd = article ? {'@context':'https://schema.org','@type':'BlogPosting',
   <Fragment set:html={`<style id="tema-site">${themeCss()}</style>`}/>
   <script is:inline>try{const t=localStorage.getItem('linha-nova-theme');document.documentElement.dataset.theme=(t==='dark'||t==='light')?t:(matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');}catch{document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light';}</script>
  </head>
- <body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a><Header/><main id="conteudo"><slot/></main><Footer/><script is:inline>document.querySelectorAll("main img").forEach((img,index)=>{if(!img.hasAttribute("loading"))img.loading=index===0?"eager":"lazy";img.decoding="async";});</script></body>
+ <body><a class="skip-link" href="#conteudo">Pular para o conteúdo</a><Header/><main id="conteudo"><slot/></main><Footer/><LeituraMarcas/>{config.features.offline && <script is:inline define:vars={{ swUrl: path('sw.js'), swScope: path('') }}>if('serviceWorker' in navigator){addEventListener('load',()=>{navigator.serviceWorker.register(swUrl,{scope:swScope}).catch(()=>{});});}</script>}<script is:inline>document.querySelectorAll("main img").forEach((img,index)=>{if(!img.hasAttribute("loading"))img.loading=index===0?"eager":"lazy";img.decoding="async";});</script></body>
 </html>

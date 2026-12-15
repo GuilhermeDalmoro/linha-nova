@@ -1,0 +1,120 @@
+/* Recursos de leitura: dossiês, biblioteca, atlas, referências e app.
+   Usa só as variáveis do tema (site.config.mjs), então acompanha cores e modo escuro. */
+
+/* ── Progresso de leitura e ferramentas do texto ───────────────────────── */
+.reading-progress{position:fixed;inset:0 0 auto 0;height:3px;z-index:80;pointer-events:none}
+.reading-progress span{display:block;height:100%;width:0;background:var(--blue);transition:width .12s linear}
+.reading-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.6rem;margin-top:1.1rem}
+.reading-tools .status-message{margin:0}
+.share-button[aria-pressed="true"]{border-color:var(--blue);color:var(--blue-ink)}
+.share-button:disabled{opacity:.6;cursor:progress}
+.read-badge{display:inline-flex;align-items:center;font-size:.78rem;line-height:1;color:var(--blue-ink);border:1px solid var(--line);border-radius:999px;padding:.22rem .55rem;background:var(--surface)}
+.post-meta .read-badge{margin-left:.15rem}
+
+/* ── Continuar lendo (início) ──────────────────────────────────────────── */
+.continue-reading{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5rem 1rem;margin:0 0 1.75rem;padding:.9rem 1.15rem;border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:var(--radius-medium);background:var(--surface)}
+.continue-reading[hidden]{display:none}
+.continue-link{color:var(--text);text-decoration:none}
+.continue-link strong{font-family:var(--serif);font-weight:600}
+.continue-link span{color:var(--muted)}
+.continue-link:hover strong{text-decoration:underline;text-underline-offset:3px}
+
+/* ── Dossiês ───────────────────────────────────────────────────────────── */
+.dossie-box{border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:var(--radius-medium);background:var(--surface);padding:1.1rem 1.3rem;margin:0 0 2.25rem}
+.dossie-box h2{font-family:var(--serif);font-size:1.35rem;margin:.15rem 0 .65rem}
+.dossie-box h2 a{color:var(--text);text-decoration:none}
+.dossie-box h2 a:hover{text-decoration:underline;text-underline-offset:3px}
+.dossie-parts{margin:0;padding-left:1.25rem;display:grid;gap:.3rem;color:var(--muted)}
+.dossie-parts a{color:var(--text);text-underline-offset:3px}
+.dossie-parts [aria-current="page"]{color:var(--blue-ink);font-weight:600}
+.dossie-steps{display:flex;justify-content:space-between;gap:1rem;margin-top:.9rem;padding-top:.8rem;border-top:1px solid var(--line);font-size:.95rem}
+.dossie-steps a{color:var(--blue-ink);text-decoration:none;font-weight:600}
+.dossie-steps a:hover{text-decoration:underline}
+.dossie-grid{display:grid;gap:1.25rem}
+@media(min-width:820px){.dossie-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dossie-card{border:1px solid var(--line);border-radius:var(--radius-large);background:var(--surface);padding:1.5rem 1.6rem;display:flex;flex-direction:column;gap:.55rem}
+.dossie-card h2{font-family:var(--serif);font-size:1.6rem;margin:0}
+.dossie-card h2 a{color:var(--text);text-decoration:none}
+.dossie-card h2 a:hover{text-decoration:underline;text-underline-offset:4px}
+.dossie-card p{margin:0}
+.dossie-card .dossie-parts{margin:.4rem 0 .6rem}
+.dossie-card-foot{display:flex;align-items:center;justify-content:space-between;gap:1rem;margin-top:auto!important}
+.dossie-start{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:1.1rem!important}
+.dossie-timeline{list-style:none;margin:2rem 0 0;padding:0;display:grid;gap:.25rem;counter-reset:parte}
+.dossie-timeline li{display:grid;grid-template-columns:2.6rem minmax(0,1fr);gap:.9rem;align-items:start}
+.dossie-number{display:grid;place-items:center;width:2.1rem;height:2.1rem;margin-top:1.35rem;border-radius:50%;border:1px solid var(--blue);color:var(--blue-ink);font-family:var(--serif);font-weight:600;font-size:.95rem}
+@media(max-width:560px){.dossie-timeline li{grid-template-columns:1fr}.dossie-number{display:none}}
+
+/* ── Biblioteca (favoritos) ────────────────────────────────────────────── */
+.library{display:grid;gap:2.25rem;margin-bottom:2.5rem}
+.library-section>h2{font-family:var(--serif);font-size:1.45rem;margin:0 0 .5rem}
+.fav-bar{display:block;height:4px;margin-top:.7rem;border-radius:99px;background:var(--line);overflow:hidden;max-width:260px}
+.fav-bar i{display:block;height:100%;background:var(--blue)}
+.fav-actions{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;margin-top:.65rem}
+.fav-actions button{background:none;border:0;padding:0;cursor:pointer;font:inherit;font-size:.9rem}
+.library-backup{border-top:1px solid var(--line);padding-top:1.5rem}
+.library-backup h2{font-family:var(--serif);font-size:1.25rem;margin:0 0 .4rem}
+.library-backup p{color:var(--muted);max-width:60ch}
+label.share-button{cursor:pointer}
+
+/* ── Referências interativas ───────────────────────────────────────────── */
+article .prose{position:relative}
+.prose a[data-footnote-ref],.prose a[href^="#ref-"]{text-decoration-style:dotted;text-underline-offset:3px;cursor:help}
+.prose a[data-footnote-ref]{text-decoration:none;color:var(--blue-ink);font-weight:600;padding:0 .12em}
+.prose a[data-open="true"]{background:var(--feature);border-radius:4px}
+.ref-popover{position:absolute;z-index:70;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:var(--radius-medium);padding:.85rem 1rem;box-shadow:0 12px 32px rgba(0,0,0,.16);font-family:var(--sans);font-size:.93rem;line-height:1.55}
+.ref-popover p{margin:0}
+.ref-popover cite{font-style:italic}
+.ref-popover-label{display:block;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--blue-ink);margin-bottom:.3rem}
+.ref-popover-hint{display:block;margin-top:.55rem;font-size:.8rem;color:var(--muted)}
+.referencias{margin:3rem 0 0;padding-top:1.6rem;border-top:1px solid var(--line)}
+.referencias h2{font-family:var(--serif);font-size:1.35rem;margin:0 0 .8rem}
+.referencias ol{margin:0;padding-left:1.4rem;display:grid;gap:.85rem}
+.ref-item{scroll-margin-top:6rem;padding-left:.2rem;line-height:1.55}
+.ref-item:target{background:var(--feature);border-radius:6px;outline:6px solid var(--feature)}
+.ref-note{color:var(--muted)}
+.ref-actions{display:flex;flex-wrap:wrap;gap:.3rem 1rem;margin-top:.25rem;font-size:.88rem}
+.ref-actions a,.ref-copy{color:var(--blue-ink);background:none;border:0;padding:0;font:inherit;font-size:.88rem;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* ── Atlas de ideias ───────────────────────────────────────────────────── */
+.atlas-controls{display:flex;flex-wrap:wrap;gap:.5rem;margin-bottom:1rem}
+.filter-chip[aria-pressed="true"]{background:var(--text);color:var(--background);border-color:var(--text)}
+.atlas-stage{border:1px solid var(--line);border-radius:var(--radius-large);background:var(--surface);overflow:hidden}
+#atlas-svg{display:block;width:100%}
+.atlas-edge{stroke:var(--line);stroke-width:1.4;transition:opacity .15s,stroke .15s}
+.atlas-edge-dossie{stroke:var(--blue);stroke-dasharray:5 5;stroke-width:1.6}
+.atlas-node{cursor:pointer;outline:none}
+.atlas-node circle{transition:transform .15s;transform-box:fill-box;transform-origin:center}
+.atlas-cat circle{fill:var(--node,var(--blue))}
+.atlas-post circle{fill:var(--surface);stroke:var(--node,var(--blue));stroke-width:3}
+.atlas-tag circle{fill:var(--muted)}
+.atlas-node text{font:13px var(--sans);fill:var(--text);paint-order:stroke;stroke:var(--surface);stroke-width:4px;stroke-linejoin:round}
+.atlas-cat text{font-weight:700;font-size:14px}
+.atlas-tag text{font-size:12px;fill:var(--muted)}
+.atlas-node:hover circle,.atlas-node:focus-visible circle{transform:scale(1.25)}
+.atlas-node:focus-visible circle{stroke:var(--text);stroke-width:3}
+#atlas-svg[data-focus="true"] .atlas-node:not(.is-on){opacity:.22}
+#atlas-svg[data-focus="true"] .atlas-edge:not(.is-on){opacity:.08}
+#atlas-svg[data-focus="true"] .atlas-edge.is-on{stroke:var(--blue);stroke-width:2}
+.atlas .is-hidden{display:none}
+.atlas-legend{display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;list-style:none;margin:.9rem 0 0;padding:0;color:var(--muted);font-size:.85rem}
+.atlas-legend li{display:flex;align-items:center;gap:.4rem}
+.atlas-legend .dot{display:inline-block;border-radius:50%}
+.atlas-legend .dot-cat{width:14px;height:14px;background:var(--blue)}
+.atlas-legend .dot-post{width:12px;height:12px;border:3px solid var(--blue);background:var(--surface)}
+.atlas-legend .dot-tag{width:8px;height:8px;background:var(--muted)}
+.atlas-legend .dash{display:inline-block;width:20px;border-top:2px dashed var(--blue)}
+.atlas-detail{margin-top:1.1rem;padding:1.1rem 1.3rem;border:1px solid var(--line);border-radius:var(--radius-medium);background:var(--surface);min-height:5.5rem}
+.atlas-detail h2{font-family:var(--serif);font-size:1.4rem;margin:.1rem 0 .4rem}
+.atlas-detail p{margin:.25rem 0}
+.atlas-near-label{margin-top:.9rem!important;color:var(--muted);font-size:.85rem}
+.atlas-near{display:flex;flex-wrap:wrap;gap:.4rem}
+.atlas-index{margin-top:3rem}
+.atlas-index h2{font-family:var(--serif);font-size:1.35rem;margin:1.4rem 0 .6rem}
+@media(prefers-reduced-motion:reduce){.atlas-edge,.atlas-node circle,.reading-progress span{transition:none}}
+
+/* ── Instalar o app ────────────────────────────────────────────────────── */
+.install-button{background:none;border:1px solid var(--line);border-radius:999px;padding:.2rem .75rem;font:inherit;font-size:.9rem;color:var(--text);cursor:pointer}
+.install-button:hover{border-color:var(--blue);color:var(--blue-ink)}
+.install-button[hidden],.install-hint[hidden]{display:none}
+.install-hint{display:block;flex-basis:100%;font-size:.85rem;color:var(--muted);margin-top:.4rem}

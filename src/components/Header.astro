@@ -1,9 +1,9 @@
 ---
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { path, href, isExternal } from '../lib/posts';
+import { path, href, isExternal, navItems } from '../lib/posts';
 import config from '../../site.config.mjs';
-const nav = config.nav.filter((item: { hidden?: boolean }) => !item.hidden);
+const nav = navItems('header');
 const current = Astro.url.pathname.replace(/\/$/,'');
 const isCurrent = (target: string) => !isExternal(target) && current === path(target).replace(/\/$/,'');
 ---
@@ -12,6 +12,7 @@ const isCurrent = (target: string) => !isExternal(target) && current === path(ta
   <a href={path()} class="brand-link" aria-label={`${config.brand.name} — início`}><Logo/></a>
   <nav class="desktop-nav" aria-label="Navegação principal">{nav.map((item: { label: string; path: string })=><a href={href(item.path)} aria-current={isCurrent(item.path) ? 'page' : undefined}>{item.label}</a>)}</nav>
   <div class="header-actions">
+   {config.features.favorites && <a class="icon-button" href={path('favoritos/')} aria-label="Minha biblioteca" title="Minha biblioteca"><Icon name="bookmark"/></a>}
    {config.features.search && <a class="icon-button" href={path('busca/')} aria-label="Buscar textos"><Icon name="search"/></a>}
    {config.features.themeToggle && <button class="icon-button theme-toggle" type="button" aria-label="Ativar tema escuro" title="Mudar tema" hidden><Icon name="moon"/></button>}
    <button class="icon-button menu-toggle" type="button" aria-label="Abrir menu" aria-controls="mobile-nav" aria-expanded="false" hidden><Icon name="menu"/></button>
