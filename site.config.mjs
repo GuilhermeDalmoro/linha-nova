@@ -201,8 +201,14 @@ export default {
     title: 'A conversa continua.',
     intro: 'O que este texto te fez pensar? Discordar também faz parte — com respeito.',
     // Copie os quatro valores públicos gerados por https://giscus.app/pt.
-    repo: '', repoId: '', category: '', categoryId: '',
+    //repo: '', repoId: '', category: '', categoryId: '',
+    data-repo="GuilhermeDalmoro/linha-nova",
+        data-repo-id="R_kgDOUV81Cg",
+        data-category="Announcements",
+        data-category-id="DIC_kwDOUV81Cs4DNfTP",
+
     termPrefix: 'linha-nova',
+    
   },
 
   // ── 8. LINKS E REDES (só aparecem quando você preenche o endereço) ─────────
